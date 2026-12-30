@@ -2,138 +2,27 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0f3b2c">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="format-detection" content="telephone=no, email=no, address=no">
+<meta name="theme-color" content="#f6f1e8">
 <meta name="robots" content="noindex">
-<title>Super admin · Kris Kringle</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Lora:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=2026-11-22k">
+<title>Kris Kringle has moved to Ahlan</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+body { margin: 0; min-height: 100vh; min-height: 100svh; display: grid; place-items: center; background: #f6f1e8; color: #221d1a; font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+main { max-width: 400px; padding: 32px 24px; text-align: center; }
+h1 { margin: 0; font: 700 32px/1.2 Georgia, Gelasio, "Times New Roman", serif; }
+p { margin: 16px 0 0; }
+.soft { color: #675e55; font-size: 15px; }
+a { display: block; margin-top: 28px; padding: 14px 20px; border-radius: 12px; background: #9a4332; color: #fffaf5; font-weight: 600; text-decoration: none; }
+a:focus-visible { outline: 2px solid #9a4332; outline-offset: 3px; }
+</style>
 </head>
 <body>
-<canvas id="snow"></canvas>
-<nav class="topbar">
-  <a class="brand" href="./">🎅 Kris Kringle</a>
-  <div class="nav-links" id="navLinks"></div>
-  <span class="spacer"></span>
-  <details class="menu acct">
-    <summary><span class="lbl-desk">Account ▾</span><span class="lbl-mob">☰ Menu</span></summary>
-    <div class="menu-pop">
-      <div class="menu-email" id="whoami"></div>
-      <div class="menu-nav" id="menuNav"></div>
-      <a href="./#account" id="accountLink">Account</a>
-      <button type="button" id="signOut">Sign out</button>
-    </div>
-  </details>
-</nav>
 <main>
-  <header class="compact">
-    <h1><span class="family">Kris Kringle</span>Super admin</h1>
-    <p class="sub">Every family on the site. Their draws and wish lists aren't shown here.</p>
-  </header>
-
-  <div id="error"></div>
-
-  <div id="tabsWrap" class="hidden">
-    <nav class="segmented" id="viewTabs" aria-label="Sections">
-      <button data-view="families">🏡 Families</button>
-      <button data-view="backup">💾 Backup</button>
-    </nav>
-    <div class="pane" data-pane="families">
-  <section id="app">
-    <h2>🏡 Families <small id="famCount"></small></h2>
-    <div id="famMsg"></div>
-    <ul class="list" id="families"></ul>
-  </section>
-    </div>
-    <div class="pane" data-pane="backup">
-  <section id="backupCard">
-    <h2>💾 Backup</h2>
-    <p>The free database has no automatic backups. Download one now and then (say, after each draw) and keep it somewhere safe, like your Google Drive.</p>
-    <p class="hint">⚠️ The file contains <strong>everything</strong>, including every family's draws, wish lists and emails. Keep it private and don't open it unless you need to restore something.</p>
-    <div class="row"><button id="backupBtn">Download backup</button></div>
-    <div id="backupMsg"></div>
-  </section>
-    </div>
-  </div>
-
-  <footer>Merry Christmas 🎄</footer>
+<h1>Kris Kringle is now Ahlan</h1>
+<p>Your group and your wish list are already there.</p>
+<a href="https://ahlan.jacobhanania.com/">Go to Ahlan</a>
+<p class="soft">Sign in with the same email address you used here. We'll send you a new code.</p>
 </main>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=2026-11-22k"></script>
-<script src="common.js?v=2026-11-22k"></script>
-<script>
-let state = null;
-
-async function load() {
-  state = await rpc("super_get_state");
-  const n = state.families.length;
-  $("famCount").textContent = `${n} ${n === 1 ? "family" : "families"}`;
-  $("families").innerHTML = state.families.map(f => `
-    <li class="person">
-        <div class="grow">
-          <div class="name">${esc(f.name)}${f.mine ? ` <span class="muted">· you're in this one</span>` : ""}</div>
-          <div class="meta">👥 ${f.people_count} ${f.people_count === 1 ? "person" : "people"} (${f.account_count} signed up) · 🎄 ${f.event_count} exchange${f.event_count === 1 ? "" : "s"} · started ${new Date(f.created_at).toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" })}</div>
-          <div class="meta">Organisers: ${f.admins.map(a => `${esc(a.name)}${a.email ? ` (${esc(a.email)})` : ""}`).join(", ") || "none"}</div>
-          ${f.admins.length ? "" : f.candidates.length
-            ? `<div class="row mt"><span class="badge warn">⚠️ No organiser</span>
-                 <select data-cand="${f.id}">${f.candidates.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select>
-                 <button class="small" data-promote="${f.id}">Make organiser</button></div>`
-            : `<span class="badge warn">⚠️ No organiser, and nobody has an account yet</span>`}
-        </div>
-        <button class="small link danger" data-del="${f.id}">Delete</button>
-    </li>`).join("") || `<li class="empty">No families yet.</li>`;
-  $("tabsWrap").classList.remove("hidden");
-}
-
-$("backupBtn").addEventListener("click", async () => {
-  try {
-    const data = await rpc("super_export");
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `kriskringle-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    showMsg($("backupMsg"), `Backup downloaded ✓ (${data.families.length} families, ${data.people.length} people).`, "ok");
-  } catch (err) { showMsg($("backupMsg"), err.message); }
-});
-
-$("families").addEventListener("click", async e => {
-  const fam = e.target.dataset.promote;
-  if (fam) {
-    const person = document.querySelector(`select[data-cand="${fam}"]`).value;
-    try { await rpc("super_set_organiser", { p_family: fam, p_person: person }); await load(); showMsg($("famMsg"), "Organiser added ✓", "ok"); }
-    catch (err) { showMsg($("famMsg"), err.message); }
-    return;
-  }
-  const id = e.target.dataset.del;
-  if (!id) return;
-  const f = state.families.find(x => x.id === id);
-  const typed = prompt(`This permanently deletes the ${f.name} family: all ${f.people_count} people, their wish lists and every exchange. It can't be undone.\n\nType the family name to confirm:`);
-  if (typed === null) return;
-  if (typed.trim().toLowerCase() !== f.name.toLowerCase()) { showMsg($("famMsg"), "Name didn't match, so nothing was deleted."); return; }
-  try {
-    await rpc("super_delete_family", { p_family: id });
-    await load();
-    showMsg($("famMsg"), `${f.name} family deleted.`, "ok");
-  } catch (err) { showMsg($("famMsg"), err.message); }
-});
-
-$("signOut").addEventListener("click", signOut);
-
-(async () => {
-  const user = await requireUser();
-  $("whoami").textContent = user.email;
-  rpc("my_account").then(acc => renderNav(acc, "super", null)).catch(() => {});
-  initTabs(["families", "backup"], "families");
-  try { await load(); } catch (err) { showMsg($("error"), err.message); }
-})();
-</script>
 </body>
 </html>
